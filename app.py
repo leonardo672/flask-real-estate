@@ -1,7 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for, g
+from flask import Flask, render_template, request, redirect, url_for, g, session, abort
+from functools import wraps
 import mysql_cli
+import secrets
 
 app = Flask(__name__)
+app.secret_key = secrets.token_hex(32)
+ADMIN_PASSWORD = "admin123"
 
 
 def get_db():
@@ -34,11 +38,58 @@ def init_db():
         db.commit()
 
 
+def login_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if 'user' not in session:
+            return redirect(url_for('login', next=request.url))
+        return f(*args, **kwargs)
+    return decorated
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if 'user' not in session:
+            return redirect(url_for('login', next=request.url))
+        if not session.get('is_admin'):
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated
+
+
+@app.context_processor
+def inject_user():
+    return dict(is_admin=session.get('is_admin', False),
+                is_logged_in='user' in session)
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        password = request.form.get('password', '')
+        if password == ADMIN_PASSWORD:
+            session['user'] = 'admin'
+            session['is_admin'] = True
+        else:
+            session['user'] = 'viewer'
+            session['is_admin'] = False
+        next_url = request.args.get('next') or url_for('index')
+        return redirect(next_url)
+    return render_template('login.html')
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('index'))
+
+
 @app.route('/')
 def index():
     db = get_db()
     featured = db.execute(
-        'SELECT * FROM properties ORDER BY price DESC LIMIT 6'
+        'SELECT * FROM properties ORDER BY id ASC LIMIT 6'
     ).fetchall()
     total = db.execute('SELECT COUNT(*) FROM properties').fetchone()[0]
     avg_price = db.execute('SELECT AVG(price) FROM properties').fetchone()[0]
@@ -48,6 +99,7 @@ def index():
 
 
 @app.route('/add', methods=['GET', 'POST'])
+@admin_required
 def add():
     if request.method == 'POST':
         title = request.form['title']
@@ -66,6 +118,7 @@ def add():
 
 
 @app.route('/list')
+@login_required
 def list_properties():
     db = get_db()
     q = request.args.get('q', '').strip()
@@ -79,12 +132,13 @@ def list_properties():
     if bedrooms and bedrooms.isdigit():
         query += ' AND bedrooms >= ?'
         params.append(int(bedrooms))
-    query += ' ORDER BY price DESC'
+    query += ' ORDER BY id ASC'
     properties = db.execute(query, params).fetchall()
     return render_template('list.html', properties=properties)
 
 
 @app.route('/property/<int:property_id>')
+@login_required
 def view_property(property_id):
     db = get_db()
     p = db.execute('SELECT * FROM properties WHERE id = ?', [property_id]).fetchone()
@@ -94,6 +148,7 @@ def view_property(property_id):
 
 
 @app.route('/edit/<int:property_id>', methods=['GET', 'POST'])
+@admin_required
 def edit_property(property_id):
     db = get_db()
     if request.method == 'POST':
@@ -116,6 +171,7 @@ def edit_property(property_id):
 
 
 @app.route('/delete/<int:property_id>', methods=['POST'])
+@admin_required
 def delete_property(property_id):
     db = get_db()
     db.execute('DELETE FROM properties WHERE id = ?', [property_id])
@@ -123,6 +179,11 @@ def delete_property(property_id):
     return redirect(url_for('list_properties'))
 
 
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template('403.html'), 403
+
+
 if __name__ == '__main__':
     init_db()
-    app.run(debug=True)
+    app.run(debug=True, port=800)

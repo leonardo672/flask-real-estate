@@ -12,7 +12,10 @@
         <ul class="nav-links">
             <li><a href="{{ url_for('index') }}">Home</a></li>
             <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            {% if is_admin %}
             <li><a href="{{ url_for('add') }}" class="active btn-nav">+ Add Property</a></li>
+            {% endif %}
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
         </ul>
     </nav>
 
