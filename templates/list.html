@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Properties — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="list-page">
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}" class="active">Browse</a></li>
+            <li><a href="{{ url_for('add') }}" class="btn-nav">+ Add Property</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>{% if request.args.get('q') %}Results for "{{ request.args.get('q') }}"{% else %}All Properties{% endif %}</h1>
+        {% if request.args.get('q') or request.args.get('bedrooms') %}
+        <p style="margin-bottom:1rem;color:var(--text-light);">
+            <a href="{{ url_for('list_properties') }}" style="color:var(--accent);">&larr; Clear filters</a>
+        </p>
+        {% endif %}
+        {% if properties %}
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Location</th>
+                        <th>Beds</th>
+                        <th>Baths</th>
+                        <th>Area (sq ft)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in properties %}
+                    <tr>
+                        <td>{{ p.id }}</td>
+                        <td><strong>{{ p.title }}</strong></td>
+                        <td>{{ p.description }}</td>
+                        <td>${{ "{:,.0f}".format(p.price) }}</td>
+                        <td>{{ p.location }}</td>
+                        <td>{{ p.bedrooms }}</td>
+                        <td>{{ p.bathrooms }}</td>
+                        <td>{{ "{:,.0f}".format(p.area) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align:center;padding:3rem 0;color:#666;">No properties found. <a href="{{ url_for('add') }}" style="color:var(--accent);font-weight:600;">Add one now</a>.</p>
+        {% endif %}
+    </div>
+
+    <footer class="footer" style="margin-top:3rem;">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

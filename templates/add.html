@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Property — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="add-page">
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('add') }}" class="active btn-nav">+ Add Property</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1 style="text-align:center;margin-bottom:2rem;">List a Property</h1>
+        <form method="POST">
+            <div>
+                <label for="title">Title *</label>
+                <input type="text" id="title" name="title" required placeholder="e.g. Modern Luxury Apartment">
+            </div>
+            <div>
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Describe the property, features, and nearby amenities..."></textarea>
+            </div>
+            <div>
+                <label for="price">Price ($) *</label>
+                <input type="number" step="0.01" id="price" name="price" required placeholder="e.g. 750000">
+            </div>
+            <div>
+                <label for="location">Location *</label>
+                <input type="text" id="location" name="location" required placeholder="e.g. Manhattan, NY">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div>
+                    <label for="bedrooms">Bedrooms *</label>
+                    <input type="number" id="bedrooms" name="bedrooms" required placeholder="3">
+                </div>
+                <div>
+                    <label for="bathrooms">Bathrooms *</label>
+                    <input type="number" id="bathrooms" name="bathrooms" required placeholder="2">
+                </div>
+            </div>
+            <div>
+                <label for="area">Area (sq ft) *</label>
+                <input type="number" step="0.01" id="area" name="area" required placeholder="e.g. 1500">
+            </div>
+            <button type="submit">Publish Property</button>
+        </form>
+    </div>
+
+    <footer class="footer" style="margin-top:3rem;">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

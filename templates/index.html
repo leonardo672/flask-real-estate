@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeHaven — Find Your Dream Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}" class="active">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('add') }}" class="btn-nav">+ Add Property</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Find Your <span>Dream Home</span></h1>
+        <p>Discover premium properties in the world's most desirable locations. Your perfect space is just a search away.</p>
+        <form class="search-bar" action="{{ url_for('list_properties') }}" method="GET">
+            <input type="text" name="q" placeholder="Search by location, title, or keyword...">
+            <select name="bedrooms">
+                <option value="">Bedrooms</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+                <option value="5">5+</option>
+            </select>
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <!-- FEATURED PROPERTIES -->
+    <section class="featured" id="properties">
+        <div class="section-title">
+            <h2>Featured Properties</h2>
+            <p>Hand-picked selections across prime locations</p>
+        </div>
+        <div class="property-grid">
+            {% if featured %}
+                {% for p in featured %}
+                <div class="property-card" onclick="location.href='{{ url_for('list_properties') }}'">
+                    <div class="card-image">
+                        <div class="icon">&#x1F3E0;</div>
+                        <span class="card-badge">Featured</span>
+                        <span class="card-price">${{ "{:,.0f}".format(p.price) }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>{{ p.title }}</h3>
+                        <div class="location">{{ p.location }}</div>
+                        <div class="card-features">
+                            <span>&#x1F6CC; {{ p.bedrooms }} Beds</span>
+                            <span>&#x1F6BF; {{ p.bathrooms }} Baths</span>
+                            <span>&#x1F4CF; {{ "{:,.0f}".format(p.area) }} sq ft</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-properties">
+                    <div class="empty-icon">&#x1F3E2;</div>
+                    <h3>No properties yet</h3>
+                    <p>Be the first to <a href="{{ url_for('add') }}">list a property</a>.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" data-target="{{ total }}">{{ total }}</div>
+                <div class="stat-label">Properties Listed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="{{ total_bedrooms }}">{{ total_bedrooms }}</div>
+                <div class="stat-label">Total Bedrooms</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="{% if avg_price %}{{ (avg_price / 1000000) | round(1) }}{% else %}0{% endif %}">{% if avg_price %}{{ (avg_price / 1000000) | round(1) }}{% else %}0{% endif %}</div>
+                <div class="stat-label">Avg Price (Million $)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="24/7">24/7</div>
+                <div class="stat-label">Support</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <h2>Ready to list your property?</h2>
+        <p>Join PrimeHaven and connect with thousands of potential buyers today.</p>
+        <a href="{{ url_for('add') }}" class="btn-primary">List Your Property</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide. Find your perfect home with confidence.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 PrimeHaven. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
