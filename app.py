@@ -100,12 +100,32 @@ def login():
             else:
                 return render_template('login.html', error='Wrong password.')
         else:
-            session['user_id'] = -1
-            session['username'] = username
-            session['role'] = 'viewer'
-            next_url = request.args.get('next') or url_for('index')
-            return redirect(next_url)
+            return render_template('login.html', error='User not found. Please register first.',
+                                   needs_setup=not admin_exists())
     return render_template('login.html', needs_setup=not admin_exists())
+
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        if not username or not password:
+            return render_template('register.html', error='Username and password required.')
+        db = get_db()
+        existing = db.execute('SELECT id FROM users WHERE username = ?', [username]).fetchone()
+        if existing:
+            return render_template('register.html', error='Username already taken.')
+        pw_hash = generate_password_hash(password)
+        db.execute('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
+                   [username, pw_hash, 'viewer'])
+        db.commit()
+        user = db.execute('SELECT * FROM users WHERE username = ?', [username]).fetchone()
+        session['user_id'] = user['id']
+        session['username'] = user['username']
+        session['role'] = user['role']
+        return redirect(url_for('index'))
+    return render_template('register.html')
 
 
 @app.route('/setup', methods=['GET', 'POST'])

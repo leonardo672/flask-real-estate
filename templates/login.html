@@ -25,7 +25,7 @@
                 {% if needs_setup %}
                 No admin account exists yet. Please set one up first.
                 {% else %}
-                Sign in or continue as a viewer.
+                Sign in with your account.
                 {% endif %}
             </p>
             {% if error %}
@@ -36,20 +36,23 @@
                     <label for="username" style="display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.9rem;">Username</label>
                     <input type="text" id="username" name="username" required
                            style="width:100%;padding:0.8rem 1rem;border:2px solid #e8e8e8;border-radius:8px;font-size:1rem;"
-                           placeholder="Enter any username">
+                           placeholder="Your username">
                 </div>
                 <div style="margin-bottom:1.5rem;">
                     <label for="password" style="display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.9rem;">Password</label>
-                    <input type="password" id="password" name="password"
+                    <input type="password" id="password" name="password" required
                            style="width:100%;padding:0.8rem 1rem;border:2px solid #e8e8e8;border-radius:8px;font-size:1rem;"
-                           placeholder="Leave blank to continue as viewer">
+                           placeholder="Your password">
                 </div>
                 <button type="submit" style="width:100%;padding:0.9rem;background:var(--accent);color:var(--white);border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">
-                    Continue
+                    Login
                 </button>
             </form>
+            <p style="text-align:center;margin-top:1.5rem;color:var(--text-light);font-size:0.9rem;">
+                Don't have an account? <a href="{{ url_for('register') }}" style="color:var(--accent);font-weight:600;">Register</a>
+            </p>
             {% if needs_setup %}
-            <p style="text-align:center;margin-top:1.5rem;">
+            <p style="text-align:center;margin-top:0.5rem;">
                 <a href="{{ url_for('setup') }}" style="color:var(--accent);font-weight:600;">Create Admin Account</a>
             </p>
             {% endif %}
