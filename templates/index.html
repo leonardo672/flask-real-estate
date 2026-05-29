@@ -41,12 +41,19 @@
             <h2>Featured Properties</h2>
             <p>Hand-picked selections across prime locations</p>
         </div>
+        {% set featured_images = [
+            'Duplex1.jpg', 'Duplex2.jpg', 'Lake-House.jpg',
+            'Modern-Apartment1.jpg', 'Suburban-House1.png', 'Suburban-House2.png'
+        ] %}
         <div class="property-grid">
             {% if featured %}
                 {% for p in featured %}
                 <div class="property-card" onclick="location.href='{{ url_for('list_properties') }}'">
                     <div class="card-image">
-                        <div class="icon">&#x1F3E0;</div>
+                        <img src="{{ url_for('static', filename='images/' + featured_images[loop.index0]) }}"
+                             alt="{{ p.title }}"
+                             onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+                        <div class="icon" style="display:none">&#x1F3E0;</div>
                         <span class="card-badge">Featured</span>
                         <span class="card-price">${{ "{:,.0f}".format(p.price) }}</span>
                     </div>
