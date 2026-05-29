@@ -1,7 +1,5 @@
-import sqlite3
+import mysql_cli
 import random
-
-DATABASE = 'database.db'
 
 properties = [
     "Modern Apartment", "Cozy Studio", "Spacious Family Home", "Luxury Villa",
@@ -61,17 +59,17 @@ def random_price(area, bedrooms, location):
     return max(price, 50000)
 
 def seed():
-    conn = sqlite3.connect(DATABASE)
+    conn = mysql_cli.connect()
     conn.execute("DROP TABLE IF EXISTS properties")
     conn.execute("""CREATE TABLE properties (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
         description TEXT,
-        price REAL,
-        location TEXT,
-        bedrooms INTEGER,
-        bathrooms INTEGER,
-        area REAL
+        price DECIMAL(12,2),
+        location VARCHAR(255),
+        bedrooms INT,
+        bathrooms INT,
+        area DECIMAL(10,2)
     )""")
     for _ in range(30):
         title = random.choice(properties)

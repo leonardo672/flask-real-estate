@@ -1,15 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, g
-import sqlite3
+import mysql_cli
 
 app = Flask(__name__)
-DATABASE = 'database.db'
 
 
 def get_db():
     db = getattr(g, '_database', None)
     if db is None:
-        db = g._database = sqlite3.connect(DATABASE)
-        db.row_factory = sqlite3.Row
+        db = g._database = mysql_cli.connect()
     return db
 
 
@@ -24,14 +22,14 @@ def init_db():
     with app.app_context():
         db = get_db()
         db.execute('''CREATE TABLE IF NOT EXISTS properties (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(255) NOT NULL,
             description TEXT,
-            price REAL,
-            location TEXT,
-            bedrooms INTEGER,
-            bathrooms INTEGER,
-            area REAL
+            price DECIMAL(12,2),
+            location VARCHAR(255),
+            bedrooms INT,
+            bathrooms INT,
+            area DECIMAL(10,2)
         )''')
         db.commit()
 
