@@ -62,7 +62,8 @@ def random_price(area, bedrooms, location):
 
 def seed():
     conn = sqlite3.connect(DATABASE)
-    conn.execute("""CREATE TABLE IF NOT EXISTS properties (
+    conn.execute("DROP TABLE IF EXISTS properties")
+    conn.execute("""CREATE TABLE properties (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         description TEXT,
@@ -72,7 +73,6 @@ def seed():
         bathrooms INTEGER,
         area REAL
     )""")
-    conn.execute("DELETE FROM properties")
     for _ in range(30):
         title = random.choice(properties)
         desc = random.choice(descriptions)

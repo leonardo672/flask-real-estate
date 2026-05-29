@@ -86,6 +86,45 @@ def list_properties():
     return render_template('list.html', properties=properties)
 
 
+@app.route('/property/<int:property_id>')
+def view_property(property_id):
+    db = get_db()
+    p = db.execute('SELECT * FROM properties WHERE id = ?', [property_id]).fetchone()
+    if p is None:
+        return render_template('404.html'), 404
+    return render_template('property.html', p=p)
+
+
+@app.route('/edit/<int:property_id>', methods=['GET', 'POST'])
+def edit_property(property_id):
+    db = get_db()
+    if request.method == 'POST':
+        title = request.form['title']
+        description = request.form['description']
+        price = request.form['price']
+        location = request.form['location']
+        bedrooms = request.form['bedrooms']
+        bathrooms = request.form['bathrooms']
+        area = request.form['area']
+        db.execute('''UPDATE properties SET title=?, description=?, price=?, location=?,
+                       bedrooms=?, bathrooms=?, area=? WHERE id=?''',
+                   [title, description, price, location, bedrooms, bathrooms, area, property_id])
+        db.commit()
+        return redirect(url_for('view_property', property_id=property_id))
+    p = db.execute('SELECT * FROM properties WHERE id = ?', [property_id]).fetchone()
+    if p is None:
+        return render_template('404.html'), 404
+    return render_template('edit.html', p=p)
+
+
+@app.route('/delete/<int:property_id>', methods=['POST'])
+def delete_property(property_id):
+    db = get_db()
+    db.execute('DELETE FROM properties WHERE id = ?', [property_id])
+    db.commit()
+    return redirect(url_for('list_properties'))
+
+
 if __name__ == '__main__':
     init_db()
     app.run(debug=True)
