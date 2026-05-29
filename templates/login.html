@@ -22,11 +22,24 @@
         <div style="background:var(--white);padding:2.5rem;border-radius:var(--radius);box-shadow:var(--shadow);">
             <h1 style="text-align:center;margin-bottom:0.5rem;">Welcome to PrimeHaven</h1>
             <p style="text-align:center;color:var(--text-light);margin-bottom:2rem;font-size:0.9rem;">
-                Enter admin password or continue as a viewer.
+                {% if needs_setup %}
+                No admin account exists yet. Please set one up first.
+                {% else %}
+                Sign in or continue as a viewer.
+                {% endif %}
             </p>
+            {% if error %}
+            <p style="color:#e74c3c;text-align:center;margin-bottom:1rem;">{{ error }}</p>
+            {% endif %}
             <form method="POST">
+                <div style="margin-bottom:1.2rem;">
+                    <label for="username" style="display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.9rem;">Username</label>
+                    <input type="text" id="username" name="username" required
+                           style="width:100%;padding:0.8rem 1rem;border:2px solid #e8e8e8;border-radius:8px;font-size:1rem;"
+                           placeholder="Enter any username">
+                </div>
                 <div style="margin-bottom:1.5rem;">
-                    <label for="password" style="display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.9rem;">Admin Password</label>
+                    <label for="password" style="display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.9rem;">Password</label>
                     <input type="password" id="password" name="password"
                            style="width:100%;padding:0.8rem 1rem;border:2px solid #e8e8e8;border-radius:8px;font-size:1rem;"
                            placeholder="Leave blank to continue as viewer">
@@ -35,6 +48,11 @@
                     Continue
                 </button>
             </form>
+            {% if needs_setup %}
+            <p style="text-align:center;margin-top:1.5rem;">
+                <a href="{{ url_for('setup') }}" style="color:var(--accent);font-weight:600;">Create Admin Account</a>
+            </p>
+            {% endif %}
         </div>
     </div>
 </body>

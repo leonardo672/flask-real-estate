@@ -1,11 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for, g, session, abort
 from functools import wraps
+from werkzeug.security import generate_password_hash, check_password_hash
 import mysql_cli
 import secrets
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
-ADMIN_PASSWORD = "admin123"
 
 
 def get_db():
@@ -35,13 +35,19 @@ def init_db():
             bathrooms INT,
             area DECIMAL(10,2)
         )''')
+        db.execute('''CREATE TABLE IF NOT EXISTS users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(100) NOT NULL UNIQUE,
+            password_hash VARCHAR(255) NOT NULL,
+            role VARCHAR(20) NOT NULL DEFAULT 'viewer'
+        )''')
         db.commit()
 
 
 def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        if 'user' not in session:
+        if 'user_id' not in session:
             return redirect(url_for('login', next=request.url))
         return f(*args, **kwargs)
     return decorated
@@ -50,9 +56,9 @@ def login_required(f):
 def admin_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        if 'user' not in session:
+        if 'user_id' not in session:
             return redirect(url_for('login', next=request.url))
-        if not session.get('is_admin'):
+        if session.get('role') != 'admin':
             abort(403)
         return f(*args, **kwargs)
     return decorated
@@ -60,23 +66,66 @@ def admin_required(f):
 
 @app.context_processor
 def inject_user():
-    return dict(is_admin=session.get('is_admin', False),
-                is_logged_in='user' in session)
+    return dict(
+        is_admin=session.get('role') == 'admin',
+        is_logged_in='user_id' in session,
+        username=session.get('username', ''),
+    )
+
+
+def admin_exists():
+    db = get_db()
+    row = db.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()
+    return row[0] > 0
 
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
+        username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
-        if password == ADMIN_PASSWORD:
-            session['user'] = 'admin'
-            session['is_admin'] = True
+        if not username:
+            return render_template('login.html', error='Username is required.')
+        db = get_db()
+        user = db.execute(
+            'SELECT * FROM users WHERE username = ?', [username]
+        ).fetchone()
+        if user:
+            if check_password_hash(user['password_hash'], password):
+                session['user_id'] = user['id']
+                session['username'] = user['username']
+                session['role'] = user['role']
+                next_url = request.args.get('next') or url_for('index')
+                return redirect(next_url)
+            else:
+                return render_template('login.html', error='Wrong password.')
         else:
-            session['user'] = 'viewer'
-            session['is_admin'] = False
-        next_url = request.args.get('next') or url_for('index')
-        return redirect(next_url)
-    return render_template('login.html')
+            session['user_id'] = -1
+            session['username'] = username
+            session['role'] = 'viewer'
+            next_url = request.args.get('next') or url_for('index')
+            return redirect(next_url)
+    return render_template('login.html', needs_setup=not admin_exists())
+
+
+@app.route('/setup', methods=['GET', 'POST'])
+def setup():
+    if admin_exists():
+        return redirect(url_for('login'))
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        if not username or not password:
+            return render_template('setup.html', error='All fields required.')
+        db = get_db()
+        pw_hash = generate_password_hash(password)
+        db.execute(
+            'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
+            [username, pw_hash, 'admin'],
+        )
+        db.commit()
+        return redirect(url_for('login'))
+    return render_template('setup.html')
 
 
 @app.route('/logout')
