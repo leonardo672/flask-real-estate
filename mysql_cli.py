@@ -1,13 +1,12 @@
 import subprocess
-import re
-import shlex
+import os
 
-MYSQL_BIN = r"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
-DB_HOST = "127.0.0.1"
-DB_PORT = "3306"
-DB_USER = "root"
-DB_PASS = "123456"
-DB_NAME = "realestate"
+DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
+DB_PORT = os.environ.get("DB_PORT", "3306")
+DB_USER = os.environ.get("DB_USER", "root")
+DB_PASS = os.environ.get("DB_PASS", "")
+DB_NAME = os.environ.get("DB_NAME", "realestate")
+MYSQL_BIN = os.environ.get("MYSQL_BIN", "")
 
 
 class MySQLRow(dict):
@@ -82,17 +81,32 @@ class MySQLConnection:
     def close(self):
         pass
 
-    def _run(self, sql):
-        cmd = [
-            MYSQL_BIN,
-            f"-h{DB_HOST}",
-            f"-P{DB_PORT}",
-            f"-u{DB_USER}",
-            f"-p{DB_PASS}",
-            f"-D{DB_NAME}",
-            "-B",
-            "-e", sql,
+    def _find_mysql_bin(self):
+        if MYSQL_BIN:
+            return MYSQL_BIN
+        candidates = [
+            r"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe",
+            r"C:\xampp\mysql\bin\mysql.exe",
+            r"C:\wamp64\bin\mysql\mysql8.0\bin\mysql.exe",
         ]
+        for path in candidates:
+            if os.path.exists(path):
+                return path
+        from shutil import which
+        found = which("mysql")
+        if found:
+            return found
+        raise RuntimeError(
+            "MySQL client not found. Set MYSQL_BIN env var or install MySQL CLI."
+        )
+
+    def _run(self, sql):
+        bin_path = self._find_mysql_bin()
+        cmd = [bin_path, f"--host={DB_HOST}", f"--port={DB_PORT}",
+               f"--user={DB_USER}", f"--database={DB_NAME}", "--batch"]
+        if DB_PASS:
+            cmd.append(f"--password={DB_PASS}")
+        cmd.extend(["-e", sql])
         try:
             result = subprocess.run(
                 cmd, capture_output=True, text=True, timeout=15
