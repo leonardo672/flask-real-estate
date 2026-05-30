@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('support') }}">Support</a></li>
+            <li><a href="{{ url_for('contact') }}" class="active">Contact</a></li>
+            {% if is_logged_in %}
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <h1>Contact Us</h1>
+        <p>We'd love to hear from you. Get in touch with our team.</p>
+    </section>
+
+    <div class="page-content">
+        <div class="content-section">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="info-card">
+                        <h3>Our Office</h3>
+                        <p>123 Prime Avenue, Suite 400<br>New York, NY 10001</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Phone</h3>
+                        <p><a href="tel:+18005551234">+1 (800) 555-1234</a></p>
+                        <p style="font-size:0.85rem;color:var(--text-light);">Mon–Fri, 9 AM – 6 PM EST</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Email</h3>
+                        <p><a href="mailto:hello@primehaven.com">hello@primehaven.com</a></p>
+                        <p style="font-size:0.85rem;color:var(--text-light);">We respond within 24 hours</p>
+                    </div>
+                </div>
+                <form class="contact-form">
+                    <div class="form-row">
+                        <div>
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div>
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject">
+                            <option value="">Select a topic</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="listing">Listing Support</option>
+                            <option value="buying">Buying Assistance</option>
+                            <option value="account">Account Help</option>
+                            <option value="feedback">Feedback</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" placeholder="Tell us how we can help..." required></textarea>
+                    </div>
+                    <button type="submit">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide. Find your perfect home with confidence.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                    <li><a href="{{ url_for('faq') }}">FAQ</a></li>
+                    <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

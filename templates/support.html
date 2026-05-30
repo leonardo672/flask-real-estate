@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('support') }}" class="active">Support</a></li>
+            {% if is_logged_in %}
+            <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <h1>Support Center</h1>
+        <p>We're here to help you every step of the way</p>
+    </section>
+
+    <div class="page-content">
+        <div class="content-section">
+            <div class="support-grid">
+                <div class="support-card">
+                    <div class="support-icon">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h3>Live Chat</h3>
+                    <p>Chat with our support team in real-time during business hours.</p>
+                    <a href="{{ url_for('contact') }}" class="support-link">Start Chat</a>
+                </div>
+                <div class="support-card">
+                    <div class="support-icon">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </div>
+                    <h3>Phone Support</h3>
+                    <p>Speak directly with a representative for urgent inquiries.</p>
+                    <a href="tel:+18005551234" class="support-link">+1 (800) 555-1234</a>
+                </div>
+                <div class="support-card">
+                    <div class="support-icon">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </div>
+                    <h3>Email Us</h3>
+                    <p>Send us a message and we'll respond within 24 hours.</p>
+                    <a href="mailto:support@primehaven.com" class="support-link">support@primehaven.com</a>
+                </div>
+                <div class="support-card">
+                    <div class="support-icon">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h3>Knowledge Base</h3>
+                    <p>Browse our FAQ and guides for quick answers to common questions.</p>
+                    <a href="{{ url_for('faq') }}" class="support-link">Visit FAQ</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary>How do I search for properties?</summary>
+                    <p>Use the search bar on our homepage or visit the Browse page to filter properties by location, price range, bedrooms, and more. You can also save your favorite searches for quick access later.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I save a property to my favorites?</summary>
+                    <p>Click the heart icon on any property card or detail page to save it to your favorites. Access all saved properties from the Favorites link in the navigation bar.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I list my property for sale?</summary>
+                    <p>If you have an admin account, simply click the "Add Property" button in the navigation bar, fill in the property details, and publish. Our team reviews all listings before they go live.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What are the listing fees?</summary>
+                    <p>PrimeHaven offers competitive listing packages. Basic listings are free, while premium listings with enhanced visibility start at $49.99 per month. Contact our sales team for more details.</p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide. Find your perfect home with confidence.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                    <li><a href="{{ url_for('faq') }}">FAQ</a></li>
+                    <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

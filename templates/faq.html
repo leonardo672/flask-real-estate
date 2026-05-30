@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('support') }}">Support</a></li>
+            <li><a href="{{ url_for('faq') }}" class="active">FAQ</a></li>
+            {% if is_logged_in %}
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <section class="page-hero">
+        <h1>Frequently Asked Questions</h1>
+        <p>Find answers to the most common questions about PrimeHaven</p>
+    </section>
+
+    <div class="page-content">
+        <div class="content-section">
+            <div class="faq-category">
+                <h2>Getting Started</h2>
+                <details class="faq-item" open>
+                    <summary>What is PrimeHaven?</summary>
+                    <p>PrimeHaven is a premium real estate marketplace that connects property buyers, sellers, and agents. We offer a curated selection of residential and commercial properties in prime locations worldwide.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I create an account?</summary>
+                    <p>Click the "Login" button in the navigation bar, then select "Register" to create a free account. You'll need a valid email address and a secure password. Once registered, you can browse properties, save favorites, and manage your listings.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Is PrimeHaven free to use?</summary>
+                    <p>Browsing properties and saving favorites is completely free. Listing fees apply for sellers and agents who wish to advertise properties on our platform. Contact our sales team for current pricing packages.</p>
+                </details>
+            </div>
+
+            <div class="faq-category">
+                <h2>Buying &amp; Selling</h2>
+                <details class="faq-item">
+                    <summary>How do I search for properties?</summary>
+                    <p>Use the search bar on the homepage or the Browse page to filter by location, price range, number of bedrooms, and keywords. Results update in real-time to help you find the perfect property quickly.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I contact a seller?</summary>
+                    <p>Each property detail page includes a contact form or agent information. You can reach out directly to inquire about a listing or schedule a viewing. Our team is also available to facilitate introductions.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What information do I need to list a property?</summary>
+                    <p>You'll need the property title, detailed description, price, location, number of bedrooms and bathrooms, square footage, and high-quality photos. Admin users can add properties directly through the "Add Property" form.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Can I edit or remove my listing?</summary>
+                    <p>Yes. If you have admin access, you can edit or delete any property from its detail page or the Browse list view. Changes are reflected immediately on the site.</p>
+                </details>
+            </div>
+
+            <div class="faq-category">
+                <h2>Account &amp; Support</h2>
+                <details class="faq-item">
+                    <summary>How do I reset my password?</summary>
+                    <p>On the login page, click the "Forgot Password" link. Enter your email address and we'll send you instructions to reset your password securely.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I delete my account?</summary>
+                    <p>Please contact our support team at support@primehaven.com with your account details, and we'll process the deletion request within 48 hours.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What if I encounter a technical issue?</summary>
+                    <p>Visit our Support page for live chat and phone options, or email us at support@primehaven.com. Our technical team typically responds within a few hours during business hours.</p>
+                </details>
+            </div>
+        </div>
+
+        <div class="content-section" style="text-align:center;">
+            <h2>Still have questions?</h2>
+            <p style="color:var(--text-light);margin-bottom:1.5rem;">Our support team is ready to help.</p>
+            <a href="{{ url_for('contact') }}" class="btn-primary">Contact Us</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide. Find your perfect home with confidence.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                    <li><a href="{{ url_for('faq') }}">FAQ</a></li>
+                    <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

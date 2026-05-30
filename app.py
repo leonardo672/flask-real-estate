@@ -321,6 +321,26 @@ def delete_property(property_id):
     return redirect(url_for('list_properties'))
 
 
+@app.route('/support')
+def support():
+    return render_template('support.html')
+
+
+@app.route('/contact')
+def contact():
+    return render_template('contact.html')
+
+
+@app.route('/faq')
+def faq():
+    return render_template('faq.html')
+
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
+
 @app.errorhandler(403)
 def forbidden(e):
     return render_template('403.html'), 403
