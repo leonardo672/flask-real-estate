@@ -52,6 +52,10 @@
                 <label for="area">Area (sq ft) *</label>
                 <input type="number" step="0.01" id="area" name="area" required value="{{ p.area }}">
             </div>
+            <div>
+                <label for="image_url">Image URL</label>
+                <input type="url" id="image_url" name="image_url" value="{{ p.image_url or '' }}" placeholder="https://example.com/photo.jpg">
+            </div>
             <div style="display:flex;gap:1rem;">
                 <button type="submit" style="flex:1;">Save Changes</button>
                 <a href="{{ url_for('view_property', property_id=p.id) }}" style="flex:1;padding:1rem;background:#eee;color:var(--text);text-align:center;text-decoration:none;border-radius:8px;font-weight:600;font-size:1rem;">Cancel</a>

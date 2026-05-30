@@ -12,7 +12,10 @@
         <ul class="nav-links">
             <li><a href="{{ url_for('index') }}">Home</a></li>
             <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
-            <li><a href="{{ url_for('favorites') }}" class="active">Favorites</a></li>
+            <li><a href="{{ url_for('favorites') }}" id="fav-nav-link" class="active fav-nav-link" title="Favorites">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="#e74c3c" stroke="#e74c3c" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span id="fav-count-badge" class="fav-count-badge">{% if favorite_count > 0 %}{{ favorite_count }}{% endif %}</span>
+            </a></li>
             {% if is_admin %}
             <li><a href="{{ url_for('add') }}" class="btn-nav">+ Add Property</a></li>
             {% endif %}
@@ -20,51 +23,49 @@
         </ul>
     </nav>
 
-    <div class="container">
-        <h1>Saved Properties</h1>
+    <section class="featured" style="margin-top:100px;">
+        <div class="section-title">
+            <h2>Your Saved Properties</h2>
+            <p>Properties you've bookmarked for later</p>
+        </div>
         {% if properties %}
-        <div style="overflow-x:auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Title</th>
-                        <th>Location</th>
-                        <th>Price</th>
-                        <th>Beds</th>
-                        <th>Baths</th>
-                        <th>Area</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for p in properties %}
-                    <tr>
-                        <td>{{ p.id }}</td>
-                        <td><a href="{{ url_for('view_property', property_id=p.id) }}" style="color:var(--primary);font-weight:600;text-decoration:none;">{{ p.title }}</a></td>
-                        <td>{{ p.location }}</td>
-                        <td>${{ "{:,.0f}".format(p.price) }}</td>
-                        <td>{{ p.bedrooms }}</td>
-                        <td>{{ p.bathrooms }}</td>
-                        <td>{{ "{:,.0f}".format(p.area) }}</td>
-                        <td>
-                            <form method="POST" action="{{ url_for('toggle_favorite', property_id=p.id) }}" style="display:inline;">
-                                <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.3rem;line-height:1;" title="Remove from favorites">&hearts;</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="property-grid">
+            {% for p in properties %}
+            <div class="property-card" onclick="location.href='{{ url_for('view_property', property_id=p.id) }}'">
+                <div class="card-image">
+                    {% if p.image_url %}
+                    <img src="{{ p.image_url }}" alt="{{ p.title }}"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    {% endif %}
+                    <div class="icon" style="display:{% if p.image_url %}none{% else %}flex{% endif %}">&#x1F3E0;</div>
+                    <span class="card-price">${{ "{:,.0f}".format(p.price) }}</span>
+                    <button class="fav-btn" data-id="{{ p.id }}" onclick="event.stopPropagation();" style="position:absolute;top:0.5rem;right:0.5rem;margin:0;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);transition:transform 0.2s;" title="Remove from favorites">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e74c3c" stroke="#e74c3c" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <h3>{{ p.title }}</h3>
+                    <div class="location">{{ p.location }}</div>
+                    <div class="card-features">
+                        <span>&#x1F6CC; {{ p.bedrooms }} Beds</span>
+                        <span>&#x1F6BF; {{ p.bathrooms }} Baths</span>
+                        <span>&#x1F4CF; {{ "{:,.0f}".format(p.area) }} sq ft</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
         </div>
         {% else %}
-        <p style="text-align:center;padding:3rem 0;color:#666;">
-            No saved properties yet. <a href="{{ url_for('list_properties') }}" style="color:var(--accent);font-weight:600;">Browse properties</a> to add some.
-        </p>
+        <div class="no-properties">
+            <div class="empty-icon">&#x1F496;</div>
+            <h3>No saved properties yet</h3>
+            <p>Browse properties and click the heart icon to save your favorites.</p>
+            <a href="{{ url_for('list_properties') }}" style="display:inline-block;margin-top:1rem;padding:0.8rem 2rem;background:var(--accent);color:var(--white);text-decoration:none;border-radius:8px;font-weight:600;">Browse Properties</a>
+        </div>
         {% endif %}
-    </div>
+    </section>
 
-    <footer class="footer" style="margin-top:3rem;">
+    <footer class="footer">
         <div class="footer-content">
             <div>
                 <h4>PrimeHaven</h4>

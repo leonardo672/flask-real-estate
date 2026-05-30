@@ -33,7 +33,8 @@ def init_db():
             location VARCHAR(255),
             bedrooms INT,
             bathrooms INT,
-            area DECIMAL(10,2)
+            area DECIMAL(10,2),
+            image_url VARCHAR(500)
         )''')
         db.execute('''CREATE TABLE IF NOT EXISTS users (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -72,10 +73,16 @@ def admin_required(f):
 
 @app.context_processor
 def inject_user():
+    count = 0
+    if 'user_id' in session:
+        db = get_db()
+        row = db.execute('SELECT COUNT(*) FROM favorites WHERE user_id = ?', [session['user_id']]).fetchone()
+        count = row[0]
     return dict(
         is_admin=session.get('role') == 'admin',
         is_logged_in='user_id' in session,
         username=session.get('username', ''),
+        favorite_count=count,
     )
 
 
@@ -89,6 +96,26 @@ def get_favorited_ids(user_id):
     db = get_db()
     rows = db.execute('SELECT property_id FROM favorites WHERE user_id = ?', [user_id]).fetchall()
     return {row['property_id'] for row in rows}
+
+
+@app.route('/api/favorite/<int:property_id>', methods=['POST'])
+@login_required
+def toggle_favorite_api(property_id):
+    db = get_db()
+    user_id = session['user_id']
+    existing = db.execute(
+        'SELECT id FROM favorites WHERE user_id = ? AND property_id = ?',
+        [user_id, property_id]
+    ).fetchone()
+    if existing:
+        db.execute('DELETE FROM favorites WHERE id = ?', [existing['id']])
+        favorited = False
+    else:
+        db.execute('INSERT INTO favorites (user_id, property_id) VALUES (?, ?)',
+                   [user_id, property_id])
+        favorited = True
+    db.commit()
+    return {'favorited': favorited}
 
 
 @app.route('/favorite/<int:property_id>', methods=['POST'])
@@ -220,9 +247,10 @@ def add():
         bedrooms = request.form['bedrooms']
         bathrooms = request.form['bathrooms']
         area = request.form['area']
+        image_url = request.form.get('image_url', '')
         db = get_db()
-        db.execute('INSERT INTO properties (title, description, price, location, bedrooms, bathrooms, area) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                   [title, description, price, location, bedrooms, bathrooms, area])
+        db.execute('INSERT INTO properties (title, description, price, location, bedrooms, bathrooms, area, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                   [title, description, price, location, bedrooms, bathrooms, area, image_url])
         db.commit()
         return redirect(url_for('list_properties'))
     return render_template('add.html')
@@ -272,9 +300,10 @@ def edit_property(property_id):
         bedrooms = request.form['bedrooms']
         bathrooms = request.form['bathrooms']
         area = request.form['area']
+        image_url = request.form.get('image_url', '')
         db.execute('''UPDATE properties SET title=?, description=?, price=?, location=?,
-                       bedrooms=?, bathrooms=?, area=? WHERE id=?''',
-                   [title, description, price, location, bedrooms, bathrooms, area, property_id])
+                       bedrooms=?, bathrooms=?, area=?, image_url=? WHERE id=?''',
+                   [title, description, price, location, bedrooms, bathrooms, area, image_url, property_id])
         db.commit()
         return redirect(url_for('view_property', property_id=property_id))
     p = db.execute('SELECT * FROM properties WHERE id = ?', [property_id]).fetchone()

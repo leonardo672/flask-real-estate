@@ -6,17 +6,20 @@
     <title>{{ p.title }} — PrimeHaven</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="property-detail-page">
     <nav class="navbar">
         <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
         <ul class="nav-links">
             <li><a href="{{ url_for('index') }}">Home</a></li>
-            <li><a href="{{ url_for('list_properties') }}" class="active">Browse</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
             {% if is_admin %}
             <li><a href="{{ url_for('add') }}" class="btn-nav">+ Add Property</a></li>
             {% endif %}
             {% if is_logged_in %}
-            <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+            <li><a href="{{ url_for('favorites') }}" id="fav-nav-link" class="fav-nav-link" title="Favorites">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span id="fav-count-badge" class="fav-count-badge">{% if favorite_count > 0 %}{{ favorite_count }}{% endif %}</span>
+            </a></li>
             <li><a href="{{ url_for('logout') }}">Logout</a></li>
             {% else %}
             <li><a href="{{ url_for('login') }}">Login</a></li>
@@ -24,57 +27,119 @@
         </ul>
     </nav>
 
-    <div style="margin-top:100px;max-width:900px;margin-left:auto;margin-right:auto;padding:0 2rem;">
-        <a href="{{ url_for('list_properties') }}" style="color:var(--accent);text-decoration:none;font-weight:600;">&larr; Back to properties</a>
+    {% set fallback_images = ['Duplex1.jpg','Duplex2.jpg','Lake-House.jpg','Modern-Apartment1.jpg','Suburban-House1.png','Suburban-House2.png'] %}
+    {% set fallback_idx = (p.id - 1) % fallback_images|length %}
+    {% set fallback_img = url_for('static', filename='images/' + fallback_images[fallback_idx]) %}
+
+    <div class="property-hero">
+        <img src="{{ p.image_url or fallback_img }}" alt="{{ p.title }}"
+             onerror="this.parentElement.style.background='linear-gradient(135deg, var(--primary), var(--primary-light))'">
+        <div class="property-hero-overlay">
+            <div class="property-hero-content">
+                <a href="{{ url_for('list_properties') }}" class="property-back-link">&larr; Back to properties</a>
+                <h1>{{ p.title }}</h1>
+                <p class="property-hero-location">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {{ p.location }}
+                </p>
+            </div>
+            <div class="property-hero-price">${{ "{:,.0f}".format(p.price) }}</div>
+        </div>
     </div>
 
-    <div class="container" style="margin-top:1rem;max-width:900px;">
-        <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:1rem;">
-            <div>
-                <h1 style="margin-bottom:0.3rem;">{{ p.title }}</h1>
-                <p style="color:var(--text-light);font-size:1.1rem;">{{ p.location }}</p>
+    <div class="property-content">
+        <div class="property-main">
+            <div class="property-stats-bar">
+                <div class="property-stat">
+                    <span class="property-stat-value">{{ p.bedrooms }}</span>
+                    <span class="property-stat-label">Bedrooms</span>
+                </div>
+                <div class="property-stat">
+                    <span class="property-stat-value">{{ p.bathrooms }}</span>
+                    <span class="property-stat-label">Bathrooms</span>
+                </div>
+                <div class="property-stat">
+                    <span class="property-stat-value">{{ "{:,.0f}".format(p.area) }}</span>
+                    <span class="property-stat-label">Sq Ft</span>
+                </div>
+                <div class="property-stat">
+                    <span class="property-stat-value">${{ "{:,.0f}".format(p.price // (p.area if p.area and p.area > 0 else 1)) }}</span>
+                    <span class="property-stat-label">Price / Sq Ft</span>
+                </div>
             </div>
-            <div style="text-align:right;">
-                <div style="font-size:2rem;font-weight:800;color:var(--accent);">${{ "{:,.0f}".format(p.price) }}</div>
-            </div>
-        </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:2rem 0;padding:1.5rem;background:var(--bg);border-radius:var(--radius);">
-            <div style="text-align:center;">
-                <div style="font-size:1.5rem;font-weight:700;color:var(--primary);">{{ p.bedrooms }}</div>
-                <div style="color:var(--text-light);font-size:0.9rem;">Bedrooms</div>
+            {% if p.description %}
+            <div class="property-section">
+                <h2>About This Property</h2>
+                <p class="property-description">{{ p.description }}</p>
             </div>
-            <div style="text-align:center;">
-                <div style="font-size:1.5rem;font-weight:700;color:var(--primary);">{{ p.bathrooms }}</div>
-                <div style="color:var(--text-light);font-size:0.9rem;">Bathrooms</div>
-            </div>
-            <div style="text-align:center;">
-                <div style="font-size:1.5rem;font-weight:700;color:var(--primary);">{{ "{:,.0f}".format(p.area) }}</div>
-                <div style="color:var(--text-light);font-size:0.9rem;">Sq Ft</div>
-            </div>
-        </div>
-
-        {% if p.description %}
-        <h3 style="margin-bottom:0.5rem;">Description</h3>
-        <p style="color:var(--text-light);line-height:1.8;">{{ p.description }}</p>
-        {% endif %}
-
-        <div style="display:flex;gap:1rem;margin-top:2rem;padding-top:2rem;border-top:1px solid #eee;">
-            <form method="POST" action="{{ url_for('toggle_favorite', property_id=p.id) }}" style="display:inline;">
-                <button type="submit" style="padding:0.7rem 1.5rem;background:none;border:2px solid {% if is_fav %}#e74c3c{% else %}#ddd{% endif %};border-radius:8px;font-weight:600;font-size:1.1rem;cursor:pointer;color:{% if is_fav %}#e74c3c{% else %}#999{% endif %};">
-                    {% if is_fav %}&#x2764; Remove from Favorites{% else %}&#x2661; Save to Favorites{% endif %}
-                </button>
-            </form>
-            {% if is_admin %}
-            <a href="{{ url_for('edit_property', property_id=p.id) }}" style="padding:0.7rem 1.5rem;background:var(--primary);color:var(--white);text-decoration:none;border-radius:8px;font-weight:600;font-size:0.9rem;">Edit Property</a>
-            <form method="POST" action="{{ url_for('delete_property', property_id=p.id) }}" onsubmit="return confirm('Delete this property permanently?')">
-                <button type="submit" style="padding:0.7rem 1.5rem;background:#e74c3c;color:var(--white);border:none;border-radius:8px;font-weight:600;font-size:0.9rem;cursor:pointer;">Delete</button>
-            </form>
             {% endif %}
+
+            <div class="property-section">
+                <h2>Property Features</h2>
+                <div class="property-features">
+                    <div class="property-feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                        <span>{{ p.bedrooms }} Bedroom{% if p.bedrooms > 1 %}s{% endif %}</span>
+                    </div>
+                    <div class="property-feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 16h16v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"/><path d="M4 16V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10"/><path d="M8 12h8"/><path d="M10 8h4"/></svg>
+                        <span>{{ p.bathrooms }} Bathroom{% if p.bathrooms > 1 %}s{% endif %}</span>
+                    </div>
+                    <div class="property-feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span>{{ "{:,.0f}".format(p.area) }} Sq Ft</span>
+                    </div>
+                    <div class="property-feature">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Year Built: TBD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="property-sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-price">${{ "{:,.0f}".format(p.price) }}</div>
+                <div class="sidebar-price-label">Listed Price</div>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-actions">
+                    <button class="fav-btn sidebar-fav-btn" data-id="{{ p.id }}">
+                        {% if is_fav %}
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e74c3c" stroke="#e74c3c" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        Saved
+                        {% else %}
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        Save to Favorites
+                        {% endif %}
+                    </button>
+                    {% if is_admin %}
+                    <a href="{{ url_for('edit_property', property_id=p.id) }}" class="sidebar-edit-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Edit Property
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_property', property_id=p.id) }}" onsubmit="return confirm('Delete this property permanently?')">
+                        <button type="submit" class="sidebar-delete-btn">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            Delete Property
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="sidebar-card sidebar-quick-facts">
+                <h4>Quick Facts</h4>
+                <div class="quick-fact"><span>Property ID</span><span>#{{ p.id }}</span></div>
+                <div class="quick-fact"><span>Price per Sq Ft</span><span>${{ "{:,.0f}".format(p.price // (p.area if p.area and p.area > 0 else 1)) }}</span></div>
+                <div class="quick-fact"><span>Bedrooms</span><span>{{ p.bedrooms }}</span></div>
+                <div class="quick-fact"><span>Bathrooms</span><span>{{ p.bathrooms }}</span></div>
+                <div class="quick-fact"><span>Area</span><span>{{ "{:,.0f}".format(p.area) }} sq ft</span></div>
+                <div class="quick-fact"><span>Location</span><span>{{ p.location }}</span></div>
+            </div>
         </div>
     </div>
 
-    <footer class="footer" style="margin-top:3rem;">
+    <footer class="footer">
         <div class="footer-content">
             <div>
                 <h4>PrimeHaven</h4>

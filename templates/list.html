@@ -13,7 +13,10 @@
             <li><a href="{{ url_for('index') }}">Home</a></li>
             <li><a href="{{ url_for('list_properties') }}" class="active">Browse</a></li>
             {% if is_logged_in %}
-            <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+            <li><a href="{{ url_for('favorites') }}" id="fav-nav-link" class="fav-nav-link" title="Favorites">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span id="fav-count-badge" class="fav-count-badge">{% if favorite_count > 0 %}{{ favorite_count }}{% endif %}</span>
+            </a></li>
             <li><a href="{{ url_for('logout') }}">Logout</a></li>
             {% else %}
             <li><a href="{{ url_for('login') }}">Login</a></li>
@@ -58,11 +61,13 @@
                         <td>{{ p.bathrooms }}</td>
                         <td>{{ "{:,.0f}".format(p.area) }}</td>
                         <td>
-                            <form method="POST" action="{{ url_for('toggle_favorite', property_id=p.id) }}" style="display:inline;">
-                                <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.2rem;line-height:1;padding:0;color:{% if p.id in favorited_ids %}#e74c3c{% else %}#999{% endif %};" title="{% if p.id in favorited_ids %}Remove from favorites{% else %}Save to favorites{% endif %}">
-                                    {% if p.id in favorited_ids %}&#x2764;{% else %}&#x2661;{% endif %}
-                                </button>
-                            </form>
+                            <button class="fav-btn" data-id="{{ p.id }}" style="background:none;border:none;cursor:pointer;padding:4px;display:inline-flex;align-items:center;border-radius:6px;transition:background 0.2s;" title="{% if p.id in favorited_ids %}Remove from favorites{% else %}Save to favorites{% endif %}">
+                                {% if p.id in favorited_ids %}
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="#e74c3c" stroke="#e74c3c" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                {% else %}
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#999" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                {% endif %}
+                            </button>
                         </td>
                         {% if is_admin %}
                         <td>
