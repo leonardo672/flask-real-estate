@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favorites — PrimeHaven</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="logo">Prime<span>Haven</span></a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('list_properties') }}">Browse</a></li>
+            <li><a href="{{ url_for('favorites') }}" class="active">Favorites</a></li>
+            {% if is_admin %}
+            <li><a href="{{ url_for('add') }}" class="btn-nav">+ Add Property</a></li>
+            {% endif %}
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1>Saved Properties</h1>
+        {% if properties %}
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Price</th>
+                        <th>Beds</th>
+                        <th>Baths</th>
+                        <th>Area</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in properties %}
+                    <tr>
+                        <td>{{ p.id }}</td>
+                        <td><a href="{{ url_for('view_property', property_id=p.id) }}" style="color:var(--primary);font-weight:600;text-decoration:none;">{{ p.title }}</a></td>
+                        <td>{{ p.location }}</td>
+                        <td>${{ "{:,.0f}".format(p.price) }}</td>
+                        <td>{{ p.bedrooms }}</td>
+                        <td>{{ p.bathrooms }}</td>
+                        <td>{{ "{:,.0f}".format(p.area) }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('toggle_favorite', property_id=p.id) }}" style="display:inline;">
+                                <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.3rem;line-height:1;" title="Remove from favorites">&hearts;</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align:center;padding:3rem 0;color:#666;">
+            No saved properties yet. <a href="{{ url_for('list_properties') }}" style="color:var(--accent);font-weight:600;">Browse properties</a> to add some.
+        </p>
+        {% endif %}
+    </div>
+
+    <footer class="footer" style="margin-top:3rem;">
+        <div class="footer-content">
+            <div>
+                <h4>PrimeHaven</h4>
+                <p>Premium real estate marketplace connecting buyers and sellers worldwide.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('list_properties') }}">Browse Properties</a></li>
+                    <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
+                    <li><a href="{{ url_for('add') }}">Add Property</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PrimeHaven. All rights reserved.</div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

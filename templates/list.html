@@ -13,6 +13,7 @@
             <li><a href="{{ url_for('index') }}">Home</a></li>
             <li><a href="{{ url_for('list_properties') }}" class="active">Browse</a></li>
             {% if is_logged_in %}
+            <li><a href="{{ url_for('favorites') }}">Favorites</a></li>
             <li><a href="{{ url_for('logout') }}">Logout</a></li>
             {% else %}
             <li><a href="{{ url_for('login') }}">Login</a></li>
@@ -42,6 +43,7 @@
                         <th>Beds</th>
                         <th>Baths</th>
                         <th>Area</th>
+                        <th></th>
                         {% if is_admin %}<th>Actions</th>{% endif %}
                     </tr>
                 </thead>
@@ -55,6 +57,13 @@
                         <td>{{ p.bedrooms }}</td>
                         <td>{{ p.bathrooms }}</td>
                         <td>{{ "{:,.0f}".format(p.area) }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('toggle_favorite', property_id=p.id) }}" style="display:inline;">
+                                <button type="submit" style="background:none;border:none;cursor:pointer;font-size:1.2rem;line-height:1;padding:0;color:{% if p.id in favorited_ids %}#e74c3c{% else %}#999{% endif %};" title="{% if p.id in favorited_ids %}Remove from favorites{% else %}Save to favorites{% endif %}">
+                                    {% if p.id in favorited_ids %}&#x2764;{% else %}&#x2661;{% endif %}
+                                </button>
+                            </form>
+                        </td>
                         {% if is_admin %}
                         <td>
                             <a href="{{ url_for('view_property', property_id=p.id) }}" style="padding:0.3rem 0.7rem;background:var(--primary);color:var(--white);border-radius:4px;text-decoration:none;font-size:0.8rem;">View</a>

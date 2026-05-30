@@ -41,6 +41,12 @@ def init_db():
             password_hash VARCHAR(255) NOT NULL,
             role VARCHAR(20) NOT NULL DEFAULT 'viewer'
         )''')
+        db.execute('''CREATE TABLE IF NOT EXISTS favorites (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            property_id INT NOT NULL,
+            UNIQUE KEY (user_id, property_id)
+        )''')
         db.commit()
 
 
@@ -77,6 +83,42 @@ def admin_exists():
     db = get_db()
     row = db.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()
     return row[0] > 0
+
+
+def get_favorited_ids(user_id):
+    db = get_db()
+    rows = db.execute('SELECT property_id FROM favorites WHERE user_id = ?', [user_id]).fetchall()
+    return {row['property_id'] for row in rows}
+
+
+@app.route('/favorite/<int:property_id>', methods=['POST'])
+@login_required
+def toggle_favorite(property_id):
+    db = get_db()
+    user_id = session['user_id']
+    existing = db.execute(
+        'SELECT id FROM favorites WHERE user_id = ? AND property_id = ?',
+        [user_id, property_id]
+    ).fetchone()
+    if existing:
+        db.execute('DELETE FROM favorites WHERE id = ?', [existing['id']])
+    else:
+        db.execute('INSERT INTO favorites (user_id, property_id) VALUES (?, ?)',
+                   [user_id, property_id])
+    db.commit()
+    return redirect(request.referrer or url_for('index'))
+
+
+@app.route('/favorites')
+@login_required
+def favorites():
+    db = get_db()
+    favs = db.execute(
+        'SELECT p.* FROM properties p JOIN favorites f ON p.id = f.property_id '
+        'WHERE f.user_id = ? ORDER BY p.id ASC',
+        [session['user_id']]
+    ).fetchall()
+    return render_template('favorites.html', properties=favs)
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -203,7 +245,8 @@ def list_properties():
         params.append(int(bedrooms))
     query += ' ORDER BY id ASC'
     properties = db.execute(query, params).fetchall()
-    return render_template('list.html', properties=properties)
+    favorited_ids = get_favorited_ids(session['user_id'])
+    return render_template('list.html', properties=properties, favorited_ids=favorited_ids)
 
 
 @app.route('/property/<int:property_id>')
@@ -213,7 +256,8 @@ def view_property(property_id):
     p = db.execute('SELECT * FROM properties WHERE id = ?', [property_id]).fetchone()
     if p is None:
         return render_template('404.html'), 404
-    return render_template('property.html', p=p)
+    is_fav = property_id in get_favorited_ids(session['user_id'])
+    return render_template('property.html', p=p, is_fav=is_fav)
 
 
 @app.route('/edit/<int:property_id>', methods=['GET', 'POST'])
