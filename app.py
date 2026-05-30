@@ -297,6 +297,9 @@ def forbidden(e):
     return render_template('403.html'), 403
 
 
-if __name__ == '__main__':
+# Initialize DB tables on startup regardless of how the app is run
+with app.app_context():
     init_db()
+
+if __name__ == '__main__':
     app.run(debug=True, port=800)
