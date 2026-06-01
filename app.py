@@ -48,6 +48,14 @@ def init_db():
             property_id INT NOT NULL,
             UNIQUE KEY (user_id, property_id)
         )''')
+        # Migrate: add image_url if missing from existing table
+        col_check = db.execute(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'properties' AND COLUMN_NAME = 'image_url'",
+            [mysql_cli.DB_NAME]
+        ).fetchone()
+        if col_check and col_check[0] == 0:
+            db.execute("ALTER TABLE properties ADD COLUMN image_url VARCHAR(500)")
         db.commit()
 
 
