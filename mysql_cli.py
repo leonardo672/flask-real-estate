@@ -129,9 +129,11 @@ class MySQLConnection:
         rows = []
         for line in lines[1:]:
             vals = self._parse_line(line)
-            if len(vals) == len(headers):
-                pairs = [(h, self._coerce(vals[i])) for i, h in enumerate(headers)]
-                rows.append(MySQLRow(pairs))
+            # MySQL batch mode omits trailing tabs for empty columns — pad to match
+            while len(vals) < len(headers):
+                vals.append(None)
+            pairs = [(h, self._coerce(vals[i])) for i, h in enumerate(headers)]
+            rows.append(MySQLRow(pairs))
         return rows
 
     def _parse_line(self, line):
