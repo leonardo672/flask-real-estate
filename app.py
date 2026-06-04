@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, g, session, abort
+from flask import Flask, render_template, request, redirect, url_for, g, session, abort, flash
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 import mysql_cli
@@ -172,6 +172,7 @@ def login():
                 session['user_id'] = user['id']
                 session['username'] = user['username']
                 session['role'] = user['role']
+                flash(f'Welcome back, {username}!', 'success')
                 next_url = request.args.get('next') or url_for('index')
                 return redirect(next_url)
             else:
@@ -201,6 +202,7 @@ def register():
         session['user_id'] = user['id']
         session['username'] = user['username']
         session['role'] = user['role']
+        flash(f'User "{username}" registered successfully!', 'success')
         return redirect(url_for('index'))
     return render_template('register.html')
 

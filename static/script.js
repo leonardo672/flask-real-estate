@@ -23,6 +23,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 2500);
     }
 
+    // ---- FLASH MESSAGES (from server redirects) ----
+    if (window.flashMessages) {
+        window.flashMessages.forEach(function (msg) {
+            showToast(msg[1], msg[0] === 'success');
+        });
+    }
+
     // ---- FAVORITE TOGGLE (AJAX) ----
     var favBadge = document.getElementById('fav-count-badge');
     var favNavLink = document.getElementById('fav-nav-link');

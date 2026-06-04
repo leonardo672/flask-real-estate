@@ -152,6 +152,11 @@
         </div>
     </footer>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <script>window.flashMessages = {{ messages | tojson | safe }};</script>
+    {% endif %}
+    {% endwith %}
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
