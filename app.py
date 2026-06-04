@@ -172,9 +172,9 @@ def login():
                 session['user_id'] = user['id']
                 session['username'] = user['username']
                 session['role'] = user['role']
-                flash(f'Welcome back, {username}!', 'success')
                 next_url = request.args.get('next') or url_for('index')
-                return redirect(next_url)
+                return render_template('login.html', logged_in=username, next_url=next_url,
+                                       needs_setup=not admin_exists())
             else:
                 return render_template('login.html', error='Wrong password.')
         else:
@@ -198,13 +198,8 @@ def register():
         db.execute('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)',
                    [username, pw_hash, 'viewer'])
         db.commit()
-        user = db.execute('SELECT * FROM users WHERE username = ?', [username]).fetchone()
-        session['user_id'] = user['id']
-        session['username'] = user['username']
-        session['role'] = user['role']
-        flash(f'User "{username}" registered successfully!', 'success')
-        return redirect(url_for('index'))
-    return render_template('register.html')
+        return render_template('register.html', registered=username)
+    return render_template('register.html', needs_setup=not admin_exists())
 
 
 @app.route('/setup', methods=['GET', 'POST'])
