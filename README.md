@@ -61,8 +61,6 @@ flask run
 python seed.py
 ```
 
-## Routes
-
 ## Project Structure
 
 ```
@@ -92,8 +90,10 @@ python seed.py
 └── .env.example        # Environment variable reference
 ```
 
+## Routes
+
 | Route | Method | Auth | Description |
-|---|---|---|---|
+|---|---|---|---|---|
 | `/` | GET | Public | Homepage |
 | `/login` | GET, POST | Public | Login |
 | `/register` | GET, POST | Public | Create viewer account |
