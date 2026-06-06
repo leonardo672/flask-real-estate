@@ -61,35 +61,6 @@ flask run
 python seed.py
 ```
 
-## Project Structure
-
-```
-├── app.py              # Flask routes, auth decorators, DB init
-├── mysql_cli.py        # MySQL subprocess wrapper (connector-less)
-├── seed.py             # Sample property data seeder (30 listings)
-├── static/
-│   ├── style.css       # All styles (custom properties, responsive)
-│   ├── script.js       # Client-side interactivity (toasts, AJAX, anims)
-│   └── images/         # Property thumbnail images
-├── templates/
-│   ├── index.html      # Homepage (hero, featured cards, stats, CTA)
-│   ├── list.html       # Browse all properties (table + search)
-│   ├── property.html   # Property detail page (hero, sidebar, features)
-│   ├── add.html        # Add property form
-│   ├── edit.html       # Edit property form
-│   ├── login.html      # Login page
-│   ├── register.html   # Registration page
-│   ├── favorites.html  # Saved properties grid
-│   ├── setup.html      # First-run admin account creation
-│   ├── support.html    # Support center (chat, phone, email, KB)
-│   ├── contact.html    # Contact form + office info
-│   ├── faq.html        # Frequently asked questions
-│   ├── privacy.html    # Privacy policy
-│   ├── 403.html        # Access denied
-│   └── 404.html        # Not found
-└── .env.example        # Environment variable reference
-```
-
 ## Routes
 
 | Route | Method | Auth | Description |
