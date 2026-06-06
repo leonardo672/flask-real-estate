@@ -253,11 +253,14 @@ def add():
         bathrooms = request.form['bathrooms']
         area = request.form['area']
         image_url = request.form.get('image_url', '')
-        db = get_db()
-        db.execute('INSERT INTO properties (title, description, price, location, bedrooms, bathrooms, area, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                   [title, description, price, location, bedrooms, bathrooms, area, image_url])
-        db.commit()
-        return redirect(url_for('list_properties'))
+        try:
+            db = get_db()
+            db.execute('INSERT INTO properties (title, description, price, location, bedrooms, bathrooms, area, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                       [title, description, price, location, bedrooms, bathrooms, area, image_url])
+            db.commit()
+            return render_template('add.html', added=title)
+        except Exception as e:
+            return render_template('add.html', add_error=str(e))
     return render_template('add.html')
 
 
